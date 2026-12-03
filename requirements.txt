@@ -1,0 +1,33 @@
+# Versões fixadas e validadas em Python 3.14 (Mesa série 3.x)
+
+# Core
+mesa==3.5.1
+networkx==3.6.1
+numpy==2.4.6
+pandas==3.0.3
+
+# LLM
+anthropic==0.104.1
+openai==2.38.0          # cliente OpenAI-compatível usado para falar com o Ollama
+tiktoken==0.13.0
+
+# Métricas semânticas (cache semântico + taxa de mutação)
+sentence-transformers==5.5.1
+
+# Visualização
+matplotlib==3.10.9
+plotly==6.7.0
+seaborn==0.13.2
+
+# Persistência
+sqlalchemy==2.0.50
+tqdm==4.67.3
+
+# Utilitários
+python-dotenv==1.2.2
+pydantic==2.13.4
+loguru==0.7.3
+
+# Testes
+pytest==9.0.3
+pytest-cov==7.1.0
