@@ -1,4 +1,4 @@
-# BrazilianInfoSim
+# BrazilianDisinfoSim
 
 Framework de simulação de sociedades com agentes LLM para estudar a propagação de desinformação no contexto brasileiro.
 
@@ -10,7 +10,6 @@ Framework de simulação de sociedades com agentes LLM para estudar a propagaç�
 ## Estrutura do Projeto
 
 ```
-brazilianinfosim/
 ├── src/
 │   ├── agents/
 │   │   ├── profiles.py       # Perfis comportamentais dos agentes
@@ -65,8 +64,8 @@ em `data/outputs/` relativo à pasta atual.
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/yrlanrteixeira/brazilianinfosim.git
-cd brazilianinfosim
+git clone https://github.com/ICEI-PUC-Minas-EC-TCC/brazilian-disinfo-sim.git
+cd brazilian-disinfo-sim
 
 # 2. Crie o ambiente virtual
 python -m venv venv
