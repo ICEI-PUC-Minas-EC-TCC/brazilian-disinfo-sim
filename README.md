@@ -1,8 +1,13 @@
 # BrazilianDisinfoSim
 
-Framework de simulação de sociedades com agentes LLM para estudar a propagação de desinformação no contexto brasileiro.
+Simulador de redes sociais com agentes baseados em LLM para estudar a propagação de
+desinformação em contexto brasileiro, e os dados da campanha analisada no artigo
+**Validade de Medida em Simulações de Desinformação com Agentes Baseados em LLM em
+Contexto Brasileiro**.
 
 > TCC — Engenharia de Computação | PUC Minas  
+> Autores: Alexandre Magno Avellar Costa e Araújo, João Augusto Faria de Rezende,
+> Josué Pereira Nogueira, Leonardo Henrique Saraiva de Avelar e Yrlan Rangel Teixeira  
 > Orientadora: Profa. Ma. Natalia Camillo do Carmo
 
 ---
@@ -10,6 +15,7 @@ Framework de simulação de sociedades com agentes LLM para estudar a propagaç�
 ## Estrutura do Projeto
 
 ```
+brazilian-disinfo-sim/
 ├── src/
 │   ├── agents/
 │   │   ├── profiles.py       # Perfis comportamentais dos agentes
@@ -48,6 +54,7 @@ Framework de simulação de sociedades com agentes LLM para estudar a propagaç�
 ├── notebooks/                # Execução de fatias da campanha no Colab
 ├── tests/                    # Suíte pytest, sem chamadas reais a LLM
 ├── data/outputs/             # Resultados, gravações e CSVs (fora do git)
+├── resultados.zip            # Campanha analisada no artigo (ver "Resultados do artigo")
 ├── app.py                    # Replay visual (solara run app.py)
 ├── requirements.txt
 └── .env.example
@@ -91,7 +98,44 @@ O projeto roda por padrão com **Ollama** (LLM local, sem custo de API). Configu
 ollama serve
 ollama pull llama3.1:8b
 
+# Modelo da campanha do artigo (padrão do run_research.py)
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+
 # Anthropic: defina LLM_PROVIDER=anthropic e ANTHROPIC_API_KEY no .env
+```
+
+---
+
+## Resultados do artigo
+
+O arquivo `resultados.zip` contém a campanha
+analisada no artigo, conforme a estrutura a seguir:
+
+- `shard-0-de-4/` a `shard-3-de-4/`: as quatro fatias, rodadas ao mesmo tempo em
+  um único computador, de 17 a 27 de novembro de 2026. Cada fatia guarda
+  `campaign.json`, `status.json`, o resultado de cada execução com prompts e
+  respostas, as tentativas e o código do início da campanha (`source_snapshot.zip`).
+- `logs/`: o registro de cada fatia, com erros e retomadas.
+
+Configuração da campanha:
+
+- Casos do `design()` de `scripts/run_research.py`: 24 redes × 4 estímulos × 2
+  sementes do LLM = 192 blocos, restritos a 7 das 22 condições: controle, emissor
+  verificador (`fact_checker`), repasse literal (`literal_forwarding`), remoção de
+  hubs e limite de repasse em t=0, e frações de céticos 0 e 0,8.
+- 1.344 execuções planejadas; 1.342 concluídas e 2 excluídas por resposta inválida.
+- Modelo `qwen3:4b-instruct-2507-q4_K_M` (digest `0edcdef34593`), Ollama 0.20.5,
+  temperatura 0,3, cache desligado.
+
+Para refazer as tabelas de alcance, os contrastes e as figuras a partir dos dados:
+
+```bash
+# Descompacte na raiz do repositório
+unzip resultados.zip -d resultados      # Windows: Expand-Archive resultados.zip resultados
+python analysis/recompute_lineage.py resultados
+python analysis/reach_tables.py resultados --expected 1342
+python analysis/contrasts.py resultados --bonferroni
+python analysis/figures.py resultados --output figuras
 ```
 
 ---
@@ -110,7 +154,7 @@ python scripts/run_simulation.py --topology small_world --intervention factcheck
 python scripts/run_simulation.py --agents 100 --ticks 50 --topology random
 ```
 
-### Matriz experimental completa (PC4)
+### Matriz experimental completa
 ```bash
 python scripts/run_simulation.py --all
 # Salva os 36 cenários em uma nova pasta data/outputs/tcc2/matrix_<id>/
@@ -145,7 +189,8 @@ pytest tests/ -v
 
 Essas estruturas não equivalem a plataformas reais validadas. Os parâmetros
 padrão produzem densidades diferentes; comparações entre topologias devem
-declarar esse fator.
+declarar esse fator. O `run_research.py`, usado na campanha do artigo, iguala o
+número de arestas das três redes (100, com 50 agentes).
 
 ## Intervenções Disponíveis
 
@@ -320,7 +365,7 @@ saída dele.
 # Reconstrói a profundidade e reescreve o alcance.
 python analysis/recompute_lineage.py data/outputs/tcc2/conclusao
 # Tabelas de alcance. --expected para a análise se a cópia estiver incompleta.
-python analysis/reach_tables.py data/outputs/tcc2/conclusao --expected 1723
+python analysis/reach_tables.py data/outputs/tcc2/conclusao --expected <execuções>
 # Contrastes por condição; --bonferroni ajusta o nível pelo número de condições.
 python analysis/contrasts.py data/outputs/tcc2/conclusao --bonferroni
 # Referências SIR e SEIR no mesmo grafo, com ajuste e avaliação em seeds disjuntas.
